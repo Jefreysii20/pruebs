@@ -51,7 +51,7 @@ public class OpenApiConfiguration {
 
         //Descomentar esto para volver a activar el token en el swagger
 
-        final String securitySchemeName = "bearerAuth";
+        /*final String securitySchemeName = "bearerAuth";
 
         openApi.addSecurityItem(new SecurityRequirement()
                         .addList(securitySchemeName))

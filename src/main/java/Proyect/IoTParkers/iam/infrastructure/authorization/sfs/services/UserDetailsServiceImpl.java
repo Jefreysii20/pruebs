@@ -23,15 +23,14 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     /**
      * This method is responsible for loading the user details from the database.
-     *
-     * @param email The username.
+     * @param username The username.
      * @return The UserDetails object.
      * @throws UsernameNotFoundException If the user is not found.
      */
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        var user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found with email: " + email));
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        var user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found with username: " + username));
         return UserDetailsImpl.build(user);
     }
 }

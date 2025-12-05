@@ -2,7 +2,6 @@ package Proyect.IoTParkers.trip.interfaces.rest;
 
 import Proyect.IoTParkers.trip.domain.exceptions.OriginPointNotFoundException;
 import Proyect.IoTParkers.trip.domain.exceptions.TripNotFoundException;
-import Proyect.IoTParkers.trip.domain.model.commands.CompleteTripCommand;
 import Proyect.IoTParkers.trip.domain.model.commands.StartTripCommand;
 import Proyect.IoTParkers.trip.domain.model.queries.GetAllTripsQuery;
 import Proyect.IoTParkers.trip.domain.model.queries.GetTripByIdQuery;
@@ -115,27 +114,10 @@ public class TripController {
     }
 
 
-    @Operation(summary = "Start trip")
     @PostMapping("/{tripId}/start")
     public ResponseEntity startTrip(@PathVariable Long tripId) {
         try {
             tripCommandService.handle(new StartTripCommand(tripId));
-
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            if (e instanceof TripNotFoundException) {
-                return ResponseEntity.notFound().build();
-            }
-
-            throw new RuntimeException(e);
-        }
-    }
-
-    @Operation(summary = "Complete trip")
-    @PostMapping("/{tripId}/complete")
-    public ResponseEntity completeTrip(@PathVariable Long tripId) {
-        try {
-            tripCommandService.handle(new CompleteTripCommand(tripId));
 
             return ResponseEntity.ok().build();
         } catch (Exception e) {

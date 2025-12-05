@@ -12,21 +12,20 @@ import java.util.Optional;
  * It extends the JpaRepository interface.
  */
 @Repository
-public interface UserRepository extends JpaRepository<User, Long> {
+public interface UserRepository extends JpaRepository<User, Long>
+{
     /**
      * This method is responsible for finding the user by username.
-     *
-     * @param email The username.
+     * @param username The username.
      * @return The user object.
      */
-    Optional<User> findByEmail(String email);
+    Optional<User> findByUsername(String username);
 
     /**
      * This method is responsible for checking if the user exists by username.
-     *
-     * @param email The username.
+     * @param username The username.
      * @return True if the user exists, false otherwise.
      */
-    boolean existsByEmail(String email);
+    boolean existsByUsername(String username);
 }
 

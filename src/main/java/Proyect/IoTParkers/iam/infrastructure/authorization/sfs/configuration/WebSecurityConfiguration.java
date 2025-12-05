@@ -2,7 +2,7 @@ package Proyect.IoTParkers.iam.infrastructure.authorization.sfs.configuration;
 
 import Proyect.IoTParkers.iam.infrastructure.authorization.sfs.pipeline.BearerAuthorizationRequestFilter;
 import Proyect.IoTParkers.iam.infrastructure.hashing.bcrypt.BCryptHashingService;
-import Proyect.IoTParkers.iam.infrastructure.persistence.jpa.repositories.RevokedTokenRepository;
+import Proyect.IoTParkers.iam.infrastructure.tokens.InMemoryTokenBlocklist;
 import Proyect.IoTParkers.iam.infrastructure.tokens.jwt.BearerTokenService;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -20,6 +20,10 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+//Para volver a activar el jwt token descomentar esta clase y comentar la clase DisableSecurityConfiguration.
+//Para volver activar la barer tohken en el swagger descomentar las lineas en OpenApiConfiguration
+
+/*
 @Configuration
 @EnableMethodSecurity
 public class WebSecurityConfiguration {
@@ -28,25 +32,26 @@ public class WebSecurityConfiguration {
     private final BearerTokenService tokenService;
     private final BCryptHashingService hashingService;
     private final AuthenticationEntryPoint unauthorizedRequestHandler;
-    private final RevokedTokenRepository revokedTokenRepository;
+    private final InMemoryTokenBlocklist blocklist;
+
 
     public WebSecurityConfiguration(
             @Qualifier("defaultUserDetailsService") UserDetailsService userDetailsService,
             BearerTokenService tokenService,
             BCryptHashingService hashingService,
             AuthenticationEntryPoint authenticationEntryPoint,
-            RevokedTokenRepository revokedTokenRepository
+            InMemoryTokenBlocklist blocklist
     ) {
         this.userDetailsService = userDetailsService;
         this.tokenService = tokenService;
         this.hashingService = hashingService;
         this.unauthorizedRequestHandler = authenticationEntryPoint;
-        this.revokedTokenRepository = revokedTokenRepository;
+        this.blocklist = blocklist;
     }
 
     @Bean
     public BearerAuthorizationRequestFilter authorizationRequestFilter() {
-        return new BearerAuthorizationRequestFilter(tokenService, revokedTokenRepository, userDetailsService);
+        return new BearerAuthorizationRequestFilter(tokenService, blocklist,userDetailsService);
     }
 
     @Bean
@@ -73,13 +78,12 @@ public class WebSecurityConfiguration {
         http
                 .securityMatcher(
                         "/swagger-ui/**", "/swagger-ui.html",
-                        "/swagger",
-                        "/v3/api-docs/**", "/docs/**",
+                        "/v3/api-docs/**", "/api-docs/**",
                         "/swagger-resources/**", "/webjars/**",
-                        "/api/v1/authentication/**",
-                        "/api/v1/telemetry/**"
+                        "/api/v1/authentication/**",   // tu login/registro, etc.
+                        "/auth/refresh",
+                        "/auth/revoke"
                 )
-                .cors(c -> {})
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(m -> m.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
@@ -91,7 +95,6 @@ public class WebSecurityConfiguration {
     public SecurityFilterChain apiChain(HttpSecurity http) throws Exception {
         http
                 .securityMatcher("/api/**")
-                .cors(c -> {})
                 .csrf(csrf -> csrf.disable())
                 .exceptionHandling(e -> e.authenticationEntryPoint(unauthorizedRequestHandler))
                 .sessionManagement(m -> m.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -100,4 +103,4 @@ public class WebSecurityConfiguration {
                 .addFilterBefore(authorizationRequestFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
-}
+}*/

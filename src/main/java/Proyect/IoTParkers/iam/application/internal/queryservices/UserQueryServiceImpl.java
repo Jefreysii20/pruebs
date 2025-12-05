@@ -2,8 +2,8 @@ package Proyect.IoTParkers.iam.application.internal.queryservices;
 
 import Proyect.IoTParkers.iam.domain.model.aggregates.User;
 import Proyect.IoTParkers.iam.domain.model.queries.GetAllUsersQuery;
-import Proyect.IoTParkers.iam.domain.model.queries.GetUserByEmailQuery;
 import Proyect.IoTParkers.iam.domain.model.queries.GetUserByIdQuery;
+import Proyect.IoTParkers.iam.domain.model.queries.GetUserByUsernameQuery;
 import Proyect.IoTParkers.iam.domain.model.queries.UserQueryService;
 import Proyect.IoTParkers.iam.infrastructure.persistence.jpa.repositories.UserRepository;
 import org.springframework.stereotype.Service;
@@ -50,13 +50,13 @@ public class UserQueryServiceImpl implements UserQueryService {
     }
 
     /**
-     * This method is used to handle {@link GetUserByEmailQuery} query.
-     * @param query {@link GetUserByEmailQuery} instance.
+     * This method is used to handle {@link GetUserByUsernameQuery} query.
+     * @param query {@link GetUserByUsernameQuery} instance.
      * @return {@link Optional} of {@link User} instance.
-     * @see GetUserByEmailQuery
+     * @see GetUserByUsernameQuery
      */
     @Override
-    public Optional<User> handle(GetUserByEmailQuery query) {
-        return userRepository.findByEmail(query.email());
+    public Optional<User> handle(GetUserByUsernameQuery query) {
+        return userRepository.findByUsername(query.username());
     }
 }

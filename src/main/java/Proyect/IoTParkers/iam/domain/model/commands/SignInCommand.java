@@ -5,14 +5,13 @@ package Proyect.IoTParkers.iam.domain.model.commands;
  * <p>
  *     This class represents the command to sign in a user.
  * </p>
- * @param email the username of the user
+ * @param username the username of the user
  * @param password the password of the user
  *
  * @see Proyect.IoTParkers.iam.domain.model.aggregates.User
  */
 
 
-// SignInCommand
-public record SignInCommand(String email, String password) { }
-
+public record SignInCommand(String username, String password) {
+}
 

@@ -1,7 +1,7 @@
 package Proyect.IoTParkers.alerts.interfaces.rest;
 
 import Proyect.IoTParkers.alerts.domain.model.queries.GetIncidentsByAlertIdQuery;
-import Proyect.IoTParkers.alerts.domain.services.IncidentQueryService;
+import Proyect.IoTParkers.alerts.domain.services.IIncidentQueryService;
 import Proyect.IoTParkers.alerts.interfaces.rest.resources.IncidentResource;
 import Proyect.IoTParkers.alerts.interfaces.rest.transformers.IncidentResourceFromEntityAssembler;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -14,9 +14,9 @@ import java.util.List;
 @RequestMapping("/api/v1/incidents")
 @Tag(name = "Incidents", description = "Endpoint for managing incidents sources")
 public class IncidentController {
-    private final IncidentQueryService incidentQueryService;
+    private final IIncidentQueryService incidentQueryService;
 
-    public IncidentController(IncidentQueryService incidentQueryService) {
+    public IncidentController(IIncidentQueryService incidentQueryService) {
         this.incidentQueryService = incidentQueryService;
     }
 

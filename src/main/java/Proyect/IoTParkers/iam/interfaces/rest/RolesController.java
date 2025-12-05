@@ -4,13 +4,9 @@ import Proyect.IoTParkers.iam.domain.model.queries.GetAllRolesQuery;
 import Proyect.IoTParkers.iam.domain.services.RoleQueryService;
 import Proyect.IoTParkers.iam.interfaces.rest.resources.RoleResource;
 import Proyect.IoTParkers.iam.interfaces.rest.transform.RoleResourceFromEntityAssembler;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,9 +18,8 @@ import java.util.List;
  *  This controller is responsible for handling all the requests related to roles
  */
 @RestController
-@RequestMapping(value = "/api/v1/roles", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(value = "/ap/v1/roles", produces = MediaType.APPLICATION_JSON_VALUE)
 @Tag(name = "Roles", description = "Role Management Endpoints")
-@PreAuthorize("hasAuthority('ADMIN')")
 public class RolesController {
     private final RoleQueryService roleQueryService;
 
@@ -37,22 +32,11 @@ public class RolesController {
      * @return List of role resources
      * @see RoleResource
      */
-    @Operation(
-            summary = "Get all roles",
-            description = "Returns the complete list of roles available in the IAM bounded context. " +
-                    "This endpoint is restricted to ADMIN users."
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Roles successfully retrieved."),
-            @ApiResponse(responseCode = "403", description = "Access denied. Only ADMIN users can access this endpoint.")
-    })
     @GetMapping
     public ResponseEntity<List<RoleResource>> getAllRoles() {
         var getAllRolesQuery = new GetAllRolesQuery();
         var roles = roleQueryService.handle(getAllRolesQuery);
-        var roleResources = roles.stream()
-                .map(RoleResourceFromEntityAssembler::toResourceFromEntity)
-                .toList();
+        var roleResources = roles.stream().map(RoleResourceFromEntityAssembler::toResourceFromEntity).toList();
         return ResponseEntity.ok(roleResources);
     }
 }

@@ -1,7 +1,7 @@
 package Proyect.IoTParkers.alerts.interfaces.rest;
 
 import Proyect.IoTParkers.alerts.domain.model.queries.GetNotificationsByAlertIdQuery;
-import Proyect.IoTParkers.alerts.domain.services.NotificationQueryService;
+import Proyect.IoTParkers.alerts.domain.services.INotificationQueryService;
 import Proyect.IoTParkers.alerts.interfaces.rest.resources.NotificationResource;
 import Proyect.IoTParkers.alerts.interfaces.rest.transformers.NotificationResourceFromEntityAssembler;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,9 +15,9 @@ import java.util.List;
 @Tag(name = "Notifications", description = "Endpoint for managing notifications sources")
 public class NotificationController {
 
-    private final NotificationQueryService notificationQueryService;
+    private final INotificationQueryService notificationQueryService;
 
-    public NotificationController(NotificationQueryService notificationQueryService) {
+    public NotificationController(INotificationQueryService notificationQueryService) {
         this.notificationQueryService = notificationQueryService;
     }
 

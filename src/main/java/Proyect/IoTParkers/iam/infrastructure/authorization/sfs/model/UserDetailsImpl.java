@@ -41,7 +41,6 @@ public class UserDetailsImpl implements UserDetails {
 
     /**
      * This method is responsible for building the UserDetailsImpl object from the User object.
-     *
      * @param user The user object.
      * @return The UserDetailsImpl object.
      */
@@ -51,7 +50,7 @@ public class UserDetailsImpl implements UserDetails {
                 .map(SimpleGrantedAuthority::new)
                 .collect(Collectors.toList());
         return new UserDetailsImpl(
-                user.getEmail(),
+                user.getUsername(),
                 user.getPassword(),
                 authorities);
     }
