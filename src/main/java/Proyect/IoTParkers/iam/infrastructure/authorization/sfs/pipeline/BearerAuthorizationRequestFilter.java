@@ -1,7 +1,7 @@
 package Proyect.IoTParkers.iam.infrastructure.authorization.sfs.pipeline;
 
 import Proyect.IoTParkers.iam.infrastructure.authorization.sfs.model.UsernamePasswordAuthenticationTokenBuilder;
-import Proyect.IoTParkers.iam.infrastructure.persistence.jpa.repositories.RevokedTokenRepository;
+import Proyect.IoTParkers.iam.infrastructure.tokens.InMemoryTokenBlocklist;
 import Proyect.IoTParkers.iam.infrastructure.tokens.jwt.BearerTokenService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -16,32 +16,30 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 
 /**
  * Bearer Authorization Request Filter.
  * <p>
- * Filtra las requests, valida el JWT y verifica si el token está revocado
- * consultando la tabla revoked_tokens.
+ * This class is responsible for filtering requests and setting the user authentication.
+ * It extends the OncePerRequestFilter class.
  * </p>
+ * @see OncePerRequestFilter
  */
 public class BearerAuthorizationRequestFilter extends OncePerRequestFilter {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BearerAuthorizationRequestFilter.class);
 
     private final BearerTokenService tokenService;
-    private final RevokedTokenRepository revokedTokenRepository;
+    private final InMemoryTokenBlocklist blocklist;
 
     @Qualifier("defaultUserDetailsService")
     private final UserDetailsService userDetailsService;
 
     public BearerAuthorizationRequestFilter(BearerTokenService tokenService,
-                                            RevokedTokenRepository revokedTokenRepository,
+                                            InMemoryTokenBlocklist blocklist,
                                             UserDetailsService userDetailsService) {
         this.tokenService = tokenService;
-        this.revokedTokenRepository = revokedTokenRepository;
+        this.blocklist = blocklist;
         this.userDetailsService = userDetailsService;
     }
 
@@ -58,18 +56,21 @@ public class BearerAuthorizationRequestFilter extends OncePerRequestFilter {
 
                     // Aceptar solo ACCESS (por si alguien manda un refresh en Authorization)
                     if (!tokenService.isRefreshToken(token)) {
-
+                        // Chequear denylist (revocado)
                         String jti = tokenService.getJti(token);
-                        String jtiHash = sha256Hex(jti);
-
-                        if (revokedTokenRepository.existsByJtiHash(jtiHash)) {
+                        if (blocklist.isAccessBlocked(jti)) {
                             LOGGER.info("Access token revocado (jti: {}).", jti);
+                            // Opción A: seguir la cadena como anónimo
+                            // filterChain.doFilter(request, response); return;
+
+                            // Opción B (recomendada): responder 401
                             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                             return;
                         }
 
-                        String email = tokenService.getUsernameFromToken(token);
-                        var userDetails = userDetailsService.loadUserByUsername(email);
+                        // Autenticar
+                        String userId = tokenService.getUsernameFromToken(token);
+                        var userDetails = userDetailsService.loadUserByUsername(userId);
                         SecurityContextHolder.getContext().setAuthentication(
                                 UsernamePasswordAuthenticationTokenBuilder.build(userDetails, request)
                         );
@@ -86,16 +87,5 @@ public class BearerAuthorizationRequestFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
-
-    private String sha256Hex(String value) {
-        try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(value.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(hash.length * 2);
-            for (byte b : hash) sb.append(String.format("%02x", b));
-            return sb.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 not supported", e);
-        }
-    }
 }
+

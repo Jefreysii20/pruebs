@@ -5,19 +5,19 @@ import Proyect.IoTParkers.alerts.domain.model.queries.GetAlertByIdQuery;
 import Proyect.IoTParkers.alerts.domain.model.queries.GetAlertsByStatusQuery;
 import Proyect.IoTParkers.alerts.domain.model.queries.GetAlertsByTypeQuery;
 import Proyect.IoTParkers.alerts.domain.model.queries.GetAllAlertsQuery;
-import Proyect.IoTParkers.alerts.domain.services.AlertQueryService;
-import Proyect.IoTParkers.alerts.infrastructure.persistence.jpa.AlertRepository;
+import Proyect.IoTParkers.alerts.domain.services.IAlertQueryService;
+import Proyect.IoTParkers.alerts.infrastructure.persistence.jpa.IAlertRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
-public class AlertQueryServiceImpl implements AlertQueryService {
+public class AlertQueryServiceImpl implements IAlertQueryService {
 
-    private final AlertRepository alertRepository;
+    private final IAlertRepository alertRepository;
 
-    public AlertQueryServiceImpl(AlertRepository alertRepository) {
+    public AlertQueryServiceImpl(IAlertRepository alertRepository) {
         this.alertRepository = alertRepository;
     }
 

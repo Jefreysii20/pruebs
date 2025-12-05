@@ -28,8 +28,8 @@ public interface UserQueryService {
 
     /**
      * Handle get user by username query
-     * @param query the {@link GetUserByEmailQuery} query
+     * @param query the {@link GetUserByUsernameQuery} query
      * @return an {@link Optional} of {@link User} entity
      */
-    Optional<User> handle(GetUserByEmailQuery query);
+    Optional<User> handle(GetUserByUsernameQuery query);
 }

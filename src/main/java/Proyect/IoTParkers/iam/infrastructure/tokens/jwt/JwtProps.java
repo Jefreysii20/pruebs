@@ -16,4 +16,5 @@ public class JwtProps {
     private String secret;
     private Duration accessTtl;   // PT4H
     private Duration refreshTtl;  // P1D
+    // getters/setters
 }

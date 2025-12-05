@@ -7,8 +7,8 @@ import Proyect.IoTParkers.alerts.domain.model.queries.GetAlertsByTypeQuery;
 import Proyect.IoTParkers.alerts.domain.model.queries.GetAllAlertsQuery;
 import Proyect.IoTParkers.alerts.domain.model.valueobjects.AlertStatus;
 import Proyect.IoTParkers.alerts.domain.model.valueobjects.AlertType;
-import Proyect.IoTParkers.alerts.domain.services.AlertCommandService;
-import Proyect.IoTParkers.alerts.domain.services.AlertQueryService;
+import Proyect.IoTParkers.alerts.domain.services.IAlertCommandService;
+import Proyect.IoTParkers.alerts.domain.services.IAlertQueryService;
 import Proyect.IoTParkers.alerts.interfaces.rest.resources.AlertResource;
 import Proyect.IoTParkers.alerts.interfaces.rest.resources.CreateAlertResource;
 import Proyect.IoTParkers.alerts.interfaces.rest.transformers.AcknowledgeAlertCommandFromResourceAssembler;
@@ -26,10 +26,10 @@ import java.util.List;
 @Tag(name = "Alerts", description = "Endpoint for managing alerts sources")
 public class AlertController {
 
-    private final AlertCommandService alertCommandService;
-    private final AlertQueryService alertQueryService;
+    private final IAlertCommandService alertCommandService;
+    private final IAlertQueryService alertQueryService;
 
-    public AlertController(AlertCommandService alertCommandService, AlertQueryService alertQueryService) {
+    public AlertController(IAlertCommandService alertCommandService, IAlertQueryService alertQueryService) {
         this.alertCommandService = alertCommandService;
         this.alertQueryService = alertQueryService;
     }
@@ -48,7 +48,7 @@ public class AlertController {
 
     }
 
-    @PatchMapping("/{alertId}/acknowledgment")
+    @PatchMapping("/{alertId}/acknowledge")
     public ResponseEntity<AlertResource> acknowledgeAlert(@PathVariable Long alertId) {
 
         var command = AcknowledgeAlertCommandFromResourceAssembler.toCommandFromResource(alertId);
@@ -61,7 +61,7 @@ public class AlertController {
         return ResponseEntity.ok(alertResource);
     }
 
-    @PatchMapping("/{alertId}/closure")
+    @PatchMapping("/{alertId}/close")
     public ResponseEntity<AlertResource> closeAlert(@PathVariable Long alertId) {
         var command = CloseAlertCommandFromResourceAssembler.toCommandFromResource(alertId);
         var updatedAlert = alertCommandService.handle(command);

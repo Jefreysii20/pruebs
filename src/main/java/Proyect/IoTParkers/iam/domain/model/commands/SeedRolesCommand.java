@@ -6,6 +6,6 @@
 
 package Proyect.IoTParkers.iam.domain.model.commands;
 
-public record SeedRolesCommand() {}
-
+public record SeedRolesCommand() {
+}
 

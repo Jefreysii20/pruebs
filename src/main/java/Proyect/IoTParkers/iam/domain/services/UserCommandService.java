@@ -19,7 +19,7 @@ public interface UserCommandService {
      * @param command the {@link SignInCommand} command
      * @return an {@link Optional} of {@link ImmutablePair} of {@link User} and {@link String}
      */
-    Optional<User> handle(SignInCommand command);
+    Optional<ImmutablePair<User, String>> handle(SignInCommand command);
 
     /**
      * Handle sign up command
@@ -27,7 +27,5 @@ public interface UserCommandService {
      * @return an {@link Optional} of {@link User} entity
      */
     Optional<User> handle(SignUpCommand command);
-
-
 }
 

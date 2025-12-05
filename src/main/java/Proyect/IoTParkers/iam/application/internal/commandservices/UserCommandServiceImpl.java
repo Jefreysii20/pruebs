@@ -4,19 +4,21 @@ import Proyect.IoTParkers.iam.application.internal.outboundservices.hashing.Hash
 import Proyect.IoTParkers.iam.domain.model.aggregates.User;
 import Proyect.IoTParkers.iam.domain.model.commands.SignInCommand;
 import Proyect.IoTParkers.iam.domain.model.commands.SignUpCommand;
-import Proyect.IoTParkers.iam.domain.model.exceptions.*;
 import Proyect.IoTParkers.iam.domain.services.UserCommandService;
 import Proyect.IoTParkers.iam.infrastructure.persistence.jpa.repositories.RoleRepository;
 import Proyect.IoTParkers.iam.infrastructure.persistence.jpa.repositories.UserRepository;
+import Proyect.IoTParkers.iam.infrastructure.tokens.jwt.BearerTokenService;
+import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.springframework.stereotype.Service;
+
 
 import java.util.Optional;
 
 /**
  * User command service implementation
  * <p>
- * This class implements the {@link UserCommandService} interface and provides the implementation for the
- * {@link SignInCommand} and {@link SignUpCommand} commands.
+ *     This class implements the {@link UserCommandService} interface and provides the implementation for the
+ *     {@link SignInCommand} and {@link SignUpCommand} commands.
  * </p>
  */
 @Service
@@ -24,13 +26,17 @@ public class UserCommandServiceImpl implements UserCommandService {
 
     private final UserRepository userRepository;
     private final HashingService hashingService;
+    private final BearerTokenService tokenService;
+
     private final RoleRepository roleRepository;
 
     public UserCommandServiceImpl(UserRepository userRepository,
                                   HashingService hashingService,
+                                  BearerTokenService tokenService,
                                   RoleRepository roleRepository) {
         this.userRepository = userRepository;
         this.hashingService = hashingService;
+        this.tokenService = tokenService;
         this.roleRepository = roleRepository;
     }
 
@@ -38,64 +44,48 @@ public class UserCommandServiceImpl implements UserCommandService {
     /**
      * Handle the sign-in command
      * <p>
-     * This method handles the {@link SignInCommand} command and returns the user and the token.
+     *     This method handles the {@link SignInCommand} command and returns the user and the token.
      * </p>
-     *
      * @param command the sign-in command containing the username and password
      * @return and optional containing the user matching the username and the generated token
      * @throws RuntimeException if the user is not found or the password is invalid
      */
 
     @Override
-    public Optional<User> handle(SignInCommand command) {
-        var user = userRepository.findByEmail(command.email())
-                .orElseThrow(() -> new UserNotFoundException(command.email()));
+    public Optional<ImmutablePair<User, String>> handle(SignInCommand command) {
+        var user = userRepository.findByUsername(command.username())
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
         if (!hashingService.matches(command.password(), user.getPassword()))
-            throw new InvalidCredentialsException();
+            throw new RuntimeException("Invalid password");
 
-        return Optional.of(user);
+        String token = String.valueOf(tokenService.allocateToken(user.getUsername()));
+        return Optional.of(ImmutablePair.of(user, token));
     }
-
 
 
     /**
      * Handle the sign-up command
      * <p>
-     * This method handles the {@link SignUpCommand} command and returns the user.
+     *     This method handles the {@link SignUpCommand} command and returns the user.
      * </p>
-     *
      * @param command the sign-up command containing the username and password
      * @return the created user
      */
 
     @Override
     public Optional<User> handle(SignUpCommand command) {
-        if (userRepository.existsByEmail(command.email())) {
-            throw new EmailAlreadyInUseException(command.email());
-        }
+        if (userRepository.existsByUsername(command.username()))
+            throw new RuntimeException("Username already exists");
 
-        try {
-            var roles = command.roles().stream()
-                    .map(role -> roleRepository.findByName(role.getName())
-                            .orElseThrow(() -> new RoleNotFoundException(role.getName())))
-                    .toList();
+        var roles = command.roles().stream()
+                .map(role -> roleRepository.findByName(role.getName())
+                        .orElseThrow(() -> new RuntimeException("Role name not found")))
+                .toList();
 
-            var user = new User(
-                    command.email(),
-                    hashingService.encode(command.password()),
-                    roles
-            );
-
-            userRepository.save(user);
-            return userRepository.findByEmail(command.email());
-
-        } catch (EmailAlreadyInUseException | RoleNotFoundException e) {
-            throw e;
-        } catch (Exception e) {
-            // Cualquier otro fallo inesperado se envuelve
-            throw new UserRegistrationException("User registration failed", e);
-        }
+        var user = new User(command.username(), hashingService.encode(command.password()), roles);
+        userRepository.save(user);
+        return userRepository.findByUsername(command.username());
     }
 
 

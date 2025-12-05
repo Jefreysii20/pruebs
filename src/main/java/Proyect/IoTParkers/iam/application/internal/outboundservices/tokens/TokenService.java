@@ -1,8 +1,6 @@
 package Proyect.IoTParkers.iam.application.internal.outboundservices.tokens;
 
 
-import java.util.List;
-
 /**
  * TokenService interface
  * This interface is used to generate and validate tokens
@@ -15,10 +13,6 @@ public interface TokenService {
      * @return String the token
      */
     String generateToken(String username);
-
-
-    String generateToken(String username, Long userId, List<String> roles);
-
 
     /**
      * Extract the username from a token

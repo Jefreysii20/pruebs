@@ -3,7 +3,6 @@ package Proyect.IoTParkers.trip.application.internal.commandservices;
 import Proyect.IoTParkers.trip.domain.exceptions.OriginPointNotFoundException;
 import Proyect.IoTParkers.trip.domain.exceptions.TripNotFoundException;
 import Proyect.IoTParkers.trip.domain.model.aggregates.Trip;
-import Proyect.IoTParkers.trip.domain.model.commands.CompleteTripCommand;
 import Proyect.IoTParkers.trip.domain.model.commands.CreateTripCommand;
 import Proyect.IoTParkers.trip.domain.model.commands.StartTripCommand;
 import Proyect.IoTParkers.trip.domain.model.events.TripStartedEvent;
@@ -54,20 +53,5 @@ public class TripCommandServiceImpl implements TripCommandService {
         tripRepository.save(trip);
 
         eventPublisher.publishEvent(new TripStartedEvent(trip.getId()));
-    }
-
-    @Override
-    @Transactional
-    public void handle(CompleteTripCommand command) {
-        var tripId = command.tripId();
-        var maybeTrip = tripRepository.findById(tripId);
-
-        if (maybeTrip.isEmpty()) {
-            throw new TripNotFoundException(tripId);
-        }
-
-        var trip = maybeTrip.get();
-        trip.completeTrip();
-        tripRepository.save(trip);
     }
 }

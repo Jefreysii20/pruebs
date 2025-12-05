@@ -9,9 +9,9 @@ import Proyect.IoTParkers.alerts.domain.model.commands.CreateAlertCommand;
 import Proyect.IoTParkers.alerts.domain.model.entities.Notification;
 import Proyect.IoTParkers.alerts.domain.model.valueobjects.AlertStatus;
 import Proyect.IoTParkers.alerts.domain.model.valueobjects.NotificationChannel;
-import Proyect.IoTParkers.alerts.domain.services.AlertCommandService;
-import Proyect.IoTParkers.alerts.infrastructure.persistence.jpa.AlertRepository;
-import Proyect.IoTParkers.alerts.infrastructure.persistence.jpa.NotificationRepository;
+import Proyect.IoTParkers.alerts.domain.services.IAlertCommandService;
+import Proyect.IoTParkers.alerts.infrastructure.persistence.jpa.IAlertRepository;
+import Proyect.IoTParkers.alerts.infrastructure.persistence.jpa.INotificationRepository;
 import Proyect.IoTParkers.shared.application.internal.outboundservices.acl.ExternalTripService;
 import org.springframework.stereotype.Service;
 
@@ -19,13 +19,13 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
-public class AlertCommandServiceImpl implements AlertCommandService {
+public class AlertCommandServiceImpl implements IAlertCommandService {
 
-    private final AlertRepository alertRepository;
-    private final NotificationRepository notificationRepository;
+    private final IAlertRepository alertRepository;
+    private final INotificationRepository notificationRepository;
     private final ExternalTripService externalTripService;
 
-    public AlertCommandServiceImpl(AlertRepository alertRepository, NotificationRepository notificationRepository, ExternalTripService externalTripService) {
+    public AlertCommandServiceImpl(IAlertRepository alertRepository, INotificationRepository notificationRepository, ExternalTripService externalTripService) {
         this.alertRepository = alertRepository;
         this.notificationRepository = notificationRepository;
         this.externalTripService = externalTripService;

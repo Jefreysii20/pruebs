@@ -3,7 +3,7 @@ package Proyect.IoTParkers.alerts.interfaces.acl;
 import Proyect.IoTParkers.alerts.domain.model.commands.CreateAlertCommand;
 import Proyect.IoTParkers.alerts.domain.model.valueobjects.AlertType;
 import Proyect.IoTParkers.alerts.domain.model.valueobjects.NotificationChannel;
-import Proyect.IoTParkers.alerts.domain.services.AlertCommandService;
+import Proyect.IoTParkers.alerts.domain.services.IAlertCommandService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +13,7 @@ import java.util.Optional;
 public class AlertContextFacade {
 
     @Autowired
-    private AlertCommandService alertCommandService;
+    private IAlertCommandService alertCommandService;
 
     public Optional<Long> createAlert(Long deliveryOrderId,String alertType, String description, String notificationChannel, String message) {
 
